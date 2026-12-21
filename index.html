@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Microstructure Lab</title>
+<meta name="claude:search" content="An interactive teaching lab for market microstructure: Glosten–Milgrom event trees, sequential learning, Easley–O'Hara and PIN estimation, a dealer lab for tuning Glosten–Milgrom and Easley–O'Hara quotes before an announcement, a real-time trading floor game, a limit order book with queue priority and tick size, the Roll spread estimator and a Kyle insider game. Students explore models with sliders and charts, play trading scenarios, and join classroom sessions with a live leaderboard. Clean white pages with a metro-line navigation bar and blue bid, red ask lines.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#e9ecf1);--mut:light-dark(#5b6270,#9aa3b2);--line:light-dark(#e3e6eb,#262b35);--card:light-dark(#f6f7f9,#161a22);
+--blue:light-dark(#0a5cff,#5b93ff);--red:light-dark(#e6261f,#ff5a52);--amber:#ffb400;--green:light-dark(#00a05a,#2fd08a);--head:light-dark(#111418,#05070a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:72px}
+h1,h2,h3{line-height:1.1;margin:0}
+h2{font-size:clamp(26px,4vw,40px);font-weight:800;letter-spacing:-.01em}
+h3{font-size:19px;font-weight:800;margin:0 0 8px}
+p{margin:.4em 0 .8em;max-width:70ch}
+a{color:var(--blue)}
+header{background:var(--head);color:#fff;padding:18px 16px 0}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{padding:0}
+.brand{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.brand h1{font-size:clamp(24px,3.4vw,34px);font-weight:800}
+.brand span{color:#aab2c0;font-size:15px}
+nav{display:flex;overflow-x:auto;scrollbar-width:none;margin-top:14px;position:relative;padding:0 0 14px}
+nav::before{content:"";position:absolute;left:14px;right:14px;top:13px;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--blue) 0 28%,var(--red) 28% 57%,var(--amber) 57% 86%,#00a05a 86%)}
+nav a{flex:1 0 auto;min-width:96px;position:relative;text-decoration:none;color:#cfd5df;font-size:14px;font-weight:600;text-align:center;padding:30px 6px 0;min-height:44px}
+nav a::before{content:"";position:absolute;left:50%;top:6px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;border:4px solid var(--head)}
+nav a[aria-current=page]{color:#fff}
+nav a[aria-current=page]::before{background:var(--amber);border-color:#fff;transform:scale(1.15)}
+main section{display:none;padding:26px 0 60px}
+main section.on{display:block}
+.lede{color:var(--mut);font-size:17px;margin-top:8px}
+.grid{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:24px;margin-top:20px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border-radius:10px;padding:16px}
+.fig{min-height:200px}
+label{display:block;font-size:14px;color:var(--mut);margin:10px 0 4px}
+label b{color:var(--ink);font-weight:600;float:right}
+input,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:44px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--blue)}
+input[type=checkbox]{width:20px;min-height:20px;height:20px;vertical-align:middle;accent-color:var(--blue)}
+.chk{display:flex;gap:8px;align-items:center;color:var(--ink);margin:12px 0}
+textarea{min-height:90px;font-family:ui-monospace,monospace;font-size:13px}
+button{font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:8px 14px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--mut)}
+button.pri{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button.buy{background:var(--blue);color:#fff;border-color:var(--blue)}
+button.sell{background:var(--red);color:#fff;border-color:var(--red)}
+button:disabled{opacity:.45;cursor:not-allowed}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row>*{flex:1 1 auto}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:14px 0}
+.stat{border-top:3px solid var(--line);padding-top:6px}
+.stat small{display:block;color:var(--mut);font-size:13px}
+.stat strong{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.stat.b{border-color:var(--blue)}.stat.r{border-color:var(--red)}.stat.a{border-color:var(--amber)}.stat.g{border-color:var(--green)}
+svg{display:block;width:100%;overflow:visible}
+svg text{fill:var(--ink);font:12px Figtree,system-ui,sans-serif}
+svg .ax{stroke:var(--line)}svg .mut{fill:var(--mut)}
+.note{font-size:14px;color:var(--mut)}
+.msg{padding:10px 12px;border-radius:8px;background:var(--card);border-left:4px solid var(--amber);margin:10px 0;font-size:15px}
+.msg.ok{border-color:var(--green)}.msg.bad{border-color:var(--red)}
+table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:6px 8px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:600;color:var(--mut)}
+.tall{max-height:320px;overflow:auto}
+.bars .bar{display:grid;grid-template-columns:150px minmax(0,1fr) 80px;gap:8px;align-items:center;margin:6px 0;font-size:14px}
+.bars i{display:block;height:16px;border-radius:3px}
+.bars span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.banner{background:var(--amber);color:#111;padding:10px 14px;border-radius:8px;font-weight:600;margin-top:14px}
+.pegbox{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;align-items:center;text-align:center}
+.pegbox output{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums}
+.clock{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums}
+.quote{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.quote div{border-radius:8px;padding:8px 10px;color:#fff}
+.quote .qb{background:var(--blue)}.quote .qo{background:var(--red)}
+.quote small{display:block;font-size:13px;opacity:.9}.quote strong{font-size:24px}
+.hide{display:none!important}
+.ladder{border-top:1px solid var(--line);font-variant-numeric:tabular-nums;user-select:none}
+.lr{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);border-bottom:1px solid var(--line);min-height:26px}
+.lr>div{display:flex;gap:2px;align-items:center;padding:2px 4px;cursor:pointer;overflow:hidden}
+.lr>div:first-child{justify-content:flex-end}
+.lr>div:hover{background:var(--card)}
+.lr .px{justify-content:center;font-weight:600;font-size:14px;cursor:default}
+.lr.mid{background:var(--card)}
+.lr .lb i,.lr .la i{display:block;height:16px;border-radius:2px;flex:none}
+.lr .lb i{background:var(--blue);opacity:.75}.lr .la i{background:var(--red);opacity:.75}
+.lr i.mm{outline:2px dashed var(--ink);opacity:1!important}
+.lr i.me{background:#ffb400!important;opacity:1!important;outline:2px solid var(--ink);cursor:pointer}
+.lr .lb:hover{background:color-mix(in srgb,var(--blue) 14%,transparent)}.lr .la:hover{background:color-mix(in srgb,var(--red) 14%,transparent)}
+.ladder.off .lb,.ladder.off .la{cursor:default}.ladder.off .lb:hover,.ladder.off .la:hover{background:none}
+.ticket{border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin-bottom:8px}.ticket label{margin-top:0}
+.ticket .prev{font-size:14px;min-height:21px;margin-top:4px}
+.mkt{display:grid;grid-template-columns:minmax(0,1fr) 78px minmax(0,1fr);gap:0;border-top:1px solid var(--line)}
+.mkt button{min-height:36px;border-radius:0;border:0;color:#fff;font-weight:600}.mkt .mb{background:var(--blue)}.mkt .ms{background:var(--red)}
+.mkt button:disabled{opacity:.35;cursor:default}.mkt .px{display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;letter-spacing:.06em;color:var(--mut)}
+.lr small{font-size:12px;color:var(--mut);padding:0 4px}
+details{margin-top:18px}summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+.k{display:inline-block;border:1px solid var(--line);border-radius:4px;padding:0 6px;font-size:13px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal}.stack td:empty{display:none}.bars .bar{grid-template-columns:110px minmax(0,1fr) 64px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header><div class="wrap">
+  <div class="brand"><h1>Microstructure Lab</h1><span>Sequential trade models, information and trading, from theory to data</span></div>
+  <nav id="nav">
+    <a href="#gm">Glosten–Milgrom</a><a href="#learn">Learning</a><a href="#eo">Easley–O'Hara &amp; PIN</a><a href="#dealer">Dealer lab</a><a href="#floor">Trading floor</a><a href="#lob">Order book</a><a href="#roll">Roll</a><a href="#kyle">Kyle</a><a href="#class">Classroom</a>
+  </nav>
+</div></header>
+<main class="wrap">
+
+<!-- 1. Glosten–Milgrom -->
+<section id="gm">
+  <h2>A dealer quotes against traders who might know more</h2>
+  <p class="lede">The value is low or high. A fraction μ of traders know which. The dealer sets the ask at E[V | buy] and the bid at E[V | sell], so the spread pays for the losses to the informed.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="two"><div><label for="gmVL">Low value V<sub>L</sub></label><input id="gmVL" type="number" value="100" step="1"></div>
+      <div><label for="gmVH">High value V<sub>H</sub></label><input id="gmVH" type="number" value="150" step="1"></div></div>
+      <label for="gmD">Pr(V = V<sub>L</sub>), δ <b id="gmDv"></b></label><input id="gmD" type="range" min="0.01" max="0.99" step="0.01" value="0.5">
+      <label for="gmMu">Informed share, μ <b id="gmMuv"></b></label><input id="gmMu" type="range" min="0" max="0.99" step="0.01" value="0.1">
+      <div class="chk"><input id="gmPredict" type="checkbox"><label for="gmPredict" style="margin:0;color:var(--ink)">Predict first: hide the answer until I enter my quotes</label></div>
+      <div id="gmGuess" class="hide">
+        <div class="two"><div><label for="gmGB">My bid</label><input id="gmGB" type="number" step="0.01"></div><div><label for="gmGA">My ask</label><input id="gmGA" type="number" step="0.01"></div></div>
+        <div class="row"><button id="gmCheck" class="pri">Check my quotes</button></div>
+        <div id="gmFeedback"></div>
+      </div>
+      <p class="note">Workbook check: V = 100 / 150, δ = 0.5, μ = 0.1 gives bid 122.50 and ask 127.50.</p>
+    </div>
+    <div class="fig">
+      <svg id="gmTree" viewBox="0 0 760 330" role="img" aria-label="Event tree"></svg>
+      <div id="gmOut"></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div><h3>Who pays for the spread</h3><p class="note">Expected dealer profit per arriving trader. The loss to informed traders is exactly offset by the gain from uninformed traders, so the dealer breaks even.</p></div>
+    <div id="gmBars" class="bars"></div>
+  </div>
+  <div class="grid">
+    <div><h3>Spread grows with the informed share</h3><p class="note">Spread as a function of μ at the current values and δ. The dot is the current setting.</p></div>
+    <svg id="gmMuChart"></svg>
+  </div>
+</section>
+
+<!-- 2. Sequential learning -->
+<section id="learn">
+  <h2>Prices learn the hidden value one trade at a time</h2>
+  <p class="lede">Nature draws the value and hides it. Each trade updates the dealer's belief δ, the quotes move toward the truth and the spread shrinks.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="two"><div><label for="lVL">V<sub>L</sub></label><input id="lVL" type="number" value="100"></div><div><label for="lVH">V<sub>H</sub></label><input id="lVH" type="number" value="150"></div></div>
+      <label for="lD">Prior Pr(V = V<sub>L</sub>) <b id="lDv"></b></label><input id="lD" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+      <label for="lMu">Informed share μ <b id="lMuv"></b></label><input id="lMu" type="range" min="0.05" max="0.9" step="0.05" value="0.3">
+      <label for="lSeed">Random seed</label><input id="lSeed" type="number" value="1">
+      <div class="row"><button id="lNew" class="pri">New hidden value</button></div>
+      <div class="row"><button id="lStep">Next trade</button><button id="lRun">Run 10</button></div>
+      <div class="row"><button id="lForceB" class="buy">Force a buy</button><button id="lForceS" class="sell">Force a sell</button></div>
+      <div class="chk"><input id="lReveal" type="checkbox"><label for="lReveal" style="margin:0;color:var(--ink)">Reveal the true value and trader types</label></div>
+      <div class="row"><button id="lWorkbook">Load the workbook sequence</button></div>
+      <p class="note">The workbook sequence uses μ = 0.3 and the trades s s b s s s s s s s s s; the spread falls from 15.00 to 0.25.</p>
+    </div>
+    <div class="fig">
+      <div id="lStats" class="stats"></div>
+      <svg id="lQuotes"></svg>
+      <svg id="lBelief"></svg>
+    </div>
+  </div>
+  <div class="grid">
+    <div><h3>Dealer profit by trader type</h3><p class="note">Shown once the value is revealed. Positive means the dealer gained.</p></div>
+    <div id="lPnl" class="bars"></div>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>Many paths at once</h3><p class="note">Average pricing error |E[V] − V| after each trade, across 500 simulated days, for several values of μ.</p>
+      <label for="lMcN">Trades per day <b id="lMcNv"></b></label><input id="lMcN" type="range" min="10" max="80" step="5" value="40">
+      <div class="row"><button id="lMc" class="pri">Run 500 paths</button></div></div>
+    <svg id="lMcChart"></svg>
+  </div>
+  <details><summary>Trade log</summary><div class="tall scroll"><table id="lTable" class="stack"></table></div></details>
+</section>
+
+<!-- 3. Easley–O'Hara and PIN -->
+<section id="eo">
+  <h2>No news is also news</h2>
+  <p class="lede">Easley and O'Hara add uncertainty about whether anything happened at all. Informed traders only trade after an event, so a run of no-trades lowers θ, the probability that there is news.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="two"><div><label for="eV">No news V</label><input id="eV" type="number" value="25"></div><div><label for="eMu">μ</label><input id="eMu" type="number" value="0.1" step="0.05" min="0.01" max="0.95"></div></div>
+      <div class="two"><div><label for="eUp">Good news V</label><input id="eUp" type="number" value="27"></div><div><label for="eDn">Bad news V</label><input id="eDn" type="number" value="18"></div></div>
+      <div class="two"><div><label for="eTh">Prior θ</label><input id="eTh" type="number" value="0.5" step="0.05" min="0.01" max="0.99"></div><div><label for="eDl">Prior δ (bad)</label><input id="eDl" type="number" value="0.5" step="0.05" min="0.01" max="0.99"></div></div>
+      <label for="eSrc">Trades</label>
+      <select id="eSrc"><option value="counts">Fixed counts, random order (workbook)</option><option value="model">Drawn from the model with a hidden state</option></select>
+      <div id="eCounts"><div class="two" style="grid-template-columns:repeat(3,minmax(0,1fr))"><div><label for="eB">Buys</label><input id="eB" type="number" value="32" min="0"></div><div><label for="eS">Sells</label><input id="eS" type="number" value="32" min="0"></div><div><label for="eN">No trades</label><input id="eN" type="number" value="56" min="0"></div></div></div>
+      <div id="eModel" class="hide"><label for="eNt">Number of intervals</label><input id="eNt" type="number" value="120" min="10" max="400"></div>
+      <div class="row"><button id="eGo" class="pri">Shuffle / draw again</button><button id="eMany">Overlay 20 orderings</button></div>
+      <div class="row"><button id="eSheet1">Workbook sheet 1</button><button id="eSheet2">Workbook sheet 2</button></div>
+      <p class="note" id="eHidden"></p>
+    </div>
+    <div class="fig"><div id="eStats" class="stats"></div><svg id="eBelief"></svg><svg id="eQuotes"></svg></div>
+  </div>
+
+  <h2 style="margin-top:40px">From theory to data: estimating PIN</h2>
+  <p class="lede">Simulate many trading days from the Easley–Kiefer–O'Hara–Paperman model, keep only the daily buy and sell counts, and recover the parameters by maximum likelihood.</p>
+  <div class="grid">
+    <div class="panel">
+      <div class="two"><div><label for="pA">α, event prob.</label><input id="pA" type="number" value="0.4" step="0.05" min="0.01" max="0.99"></div><div><label for="pD">δ, bad news</label><input id="pD" type="number" value="0.3" step="0.05" min="0.01" max="0.99"></div></div>
+      <div class="two"><div><label for="pMu">μ, informed rate</label><input id="pMu" type="number" value="60" min="1"></div><div><label for="pDays">Days</label><input id="pDays" type="number" value="60" min="10" max="2000"></div></div>
+      <div class="two"><div><label for="pEb">ε<sub>b</sub>, buy rate</label><input id="pEb" type="number" value="40" min="1"></div><div><label for="pEs">ε<sub>s</sub>, sell rate</label><input id="pEs" type="number" value="40" min="1"></div></div>
+      <label for="pSeed">Seed</label><input id="pSeed" type="number" value="7">
+      <div class="row"><button id="pSim" class="pri">Simulate and estimate</button></div>
+      <div class="row"><button id="pRep">Repeat 40 samples</button></div>
+      <div class="chk"><input id="pShow" type="checkbox"><label for="pShow" style="margin:0;color:var(--ink)">Colour days by their true type</label></div>
+    </div>
+    <div class="fig"><div id="pOut"></div><svg id="pScatter"></svg><svg id="pHist"></svg></div>
+  </div>
+</section>
+
+<!-- 3b. Dealer lab -->
+<section id="dealer">
+  <h2>You are the dealer, and the news is coming</h2>
+  <p class="lede">Analysts have published forecasts of the value that will be announced. Only one of them is right. Informed traders each follow one analyst and come more often when the price is far from their analyst's number; noise traders trade for other reasons. Tune your quoting model, then see who you made money from when the value is announced.</p>
+  <div id="dBanner" class="banner hide"></div>
+  <div class="grid">
+    <div class="panel">
+      <label for="dScen">Scenario</label><select id="dScen"></select>
+      <p id="dDesc" class="note"></p>
+      <div class="two"><div><label for="dSeed">Seed</label><input id="dSeed" type="number" value="1"></div><div><label for="dSpeed">Speed</label><select id="dSpeed"><option value="0.1" selected>Slow: 1 trader every 10 s</option><option value="0.2">1 trader every 5 s</option><option value="0.5">1 trader every 2 s</option><option value="1">1 trader a second</option><option value="5">Fast: 5 a second</option><option value="30">Very fast</option></select></div></div>
+      <label for="dN">Number of traders</label><select id="dN"><option value="30">30 (about 5 minutes at the slow speed)</option><option value="60" selected>60 (about 10 minutes)</option><option value="100">100 (about 17 minutes)</option><option value="200">200 (about 33 minutes)</option></select>
+      <div class="row"><button id="dNewSeed">New random scenario</button></div>
+      <h3 style="margin-top:16px">Your quoting model</h3>
+      <label for="dModel">Model</label><select id="dModel"><option value="GM">Glosten–Milgrom</option><option value="EO">Easley–O'Hara (with no-trades)</option></select>
+      <label for="dStates">Possible values in the model</label><select id="dStates"><option value="two">V down and V up (textbook)</option><option value="analysts">Every analyst's forecast</option></select>
+      <div id="dTwoBox">
+        <div class="two"><div><label for="dVd">V<sub>down</sub></label><input id="dVd" type="number" step="0.05"></div><div><label for="dVu">V<sub>up</sub></label><input id="dVu" type="number" step="0.05"></div></div>
+        <div id="dV0Box" class="hide"><label for="dV0">V<sub>0</sub>, value if there is no news</label><input id="dV0" type="number" step="0.05"></div>
+        <label for="dDel">Prior Pr(V<sub>down</sub>), δ <b id="dDelv"></b></label><input id="dDel" type="range" min="0.05" max="0.95" step="0.05" value="0.5">
+        <div class="row"><button id="dFromA">Set from analysts: mean ± 1 sd</button></div>
+      </div>
+      <label for="dMu">Assumed informed share μ <b id="dMuv"></b></label><input id="dMu" type="range" min="0.02" max="0.9" step="0.01" value="0.3">
+      <div id="dEoBox" class="hide">
+        <label for="dEps">Uninformed trading probability ε <b id="dEpsv"></b></label><input id="dEps" type="range" min="0.1" max="1" step="0.05" value="0.7">
+        <label for="dTheta">Prior chance of news, θ <b id="dThetav"></b></label><input id="dTheta" type="range" min="0.1" max="1" step="0.05" value="0.9">
+      </div>
+      <label for="dC">Extra half-spread c <b id="dCv"></b></label><input id="dC" type="range" min="0" max="0.5" step="0.01" value="0.05">
+      <label for="dGam">Inventory shading per lot γ <b id="dGamv"></b></label><input id="dGam" type="range" min="0" max="0.1" step="0.005" value="0.02">
+      <p class="note">You can retune while trading. Changing the model restarts your beliefs from the prior.</p>
+      <div class="row"><button id="dStart" class="pri">Start</button><button id="dPause" disabled>Pause</button></div>
+      <div class="row"><button id="dStep">Next trader now</button><button id="dReset">Reset</button></div>
+      <details id="dWorldBox"><summary>Scenario settings</summary>
+        <div class="two"><div><label for="dK">Analysts</label><input id="dK" type="number" min="2" max="10"></div><div><label for="dSdF">Forecast dispersion</label><input id="dSdF" type="number" step="0.1" min="0.1"></div></div>
+        <div class="two"><div><label for="dSI">Informed share</label><input id="dSI" type="number" step="0.05" min="0" max="0.95"></div><div><label for="dEdge">Followers of the right analyst (× others)</label><input id="dEdge" type="number" step="0.5" min="0.5"></div></div>
+        <div class="chk"><input id="dRival" type="checkbox"><label for="dRival" style="margin:0;color:var(--ink)">A competing dealer quotes too</label></div>
+        <p class="note">Informed traders are very price-sensitive: they trade only when your quote leaves them a gain against their analyst's value, and more readily the bigger the gain. Noise traders are price-sensitive too, but less so; a wider spread drives only some of them away.</p>
+      </details>
+    </div>
+    <div class="fig">
+      <div id="dLast" class="msg" aria-live="polite">Press Start. Traders arrive one at a time.</div>
+      <div id="dStats" class="stats"></div>
+      <svg id="dAnalysts"></svg>
+      <svg id="dQuotes"></svg>
+      <div id="dResult"></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>Tune on many scenarios</h3>
+      <p class="note">Runs your current model and settings on 200 random versions of this scenario (V<sub>down</sub>, V<sub>up</sub> and V<sub>0</sub> keep the same distance from the analysts' mean, in standard deviations), then sweeps the extra half-spread c for three values of μ.</p>
+      <div class="row"><button id="dTest" class="pri">Test my settings</button></div></div>
+    <div><div id="dTestOut"></div><svg id="dSweep"></svg></div>
+  </div>
+</section>
+
+<!-- 4. Trading floor -->
+<section id="floor">
+  <h2>Trading floor</h2>
+  <p class="lede">A real-time market rebuilt from Hasbrouck's 7EX. The crowd quotes around a hidden value; liquidity, price-sensitive and informed traders arrive at random. You trade with market orders and pegged limit orders.</p>
+  <div id="fBanner" class="banner hide"></div>
+  <div class="grid">
+    <div class="panel">
+      <label for="fScen">Market</label><select id="fScen"></select>
+      <p id="fDesc" class="note"></p>
+      <div class="two"><div><label for="fSeed">Seed</label><input id="fSeed" type="number"></div><div><label for="fSpeed">Speed</label><select id="fSpeed"><option value="1">1×</option><option value="2">2×</option><option value="0.5">0.5×</option></select></div></div>
+      <div class="row"><button id="fNewSeed">New random market</button></div>
+      <div class="row"><button id="fStart" class="pri">Start</button><button id="fPause" disabled>Pause</button><button id="fStop" disabled>Stop</button></div>
+      <div class="clock" id="fClock">0 s</div>
+      <div class="chk"><input id="fFull" type="checkbox"><label for="fFull" style="margin:0;color:var(--ink)">Plot the full day</label></div>
+    </div>
+    <div class="fig">
+      <div class="quote"><div class="qb"><small id="fBidL">Bid</small><strong id="fBid">–</strong></div><div class="qo"><small id="fOffL">Offer</small><strong id="fOff">–</strong></div></div>
+      <svg id="fChart"></svg>
+      <p class="note">Blue is the bid, red the offer. Thin lines are the crowd, thick lines your pegged orders. Open circles are crowd trades, filled amber circles are yours. After the close, informed trades are marked with a black ring and the closing value with a green line.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Orders</h3>
+      <div class="row"><button id="fBuy" class="buy" disabled>Buy 100 at market</button><button id="fSell" class="sell" disabled>Sell 100 at market</button></div>
+      <p class="note">Keys: <span class="k">B</span> buy, <span class="k">S</span> sell, <span class="k">↑</span>/<span class="k">↓</span> bid peg, <span class="k">←</span>/<span class="k">→</span> offer peg.</p>
+      <label>Bid pegged above the crowd bid (cents)</label>
+      <div class="pegbox"><button id="fBpM" aria-label="Lower bid peg" disabled>−</button><output id="fBp">off</output><button id="fBpP" aria-label="Raise bid peg" disabled>+</button></div>
+      <div class="row"><button id="fBpR" disabled>Re-enter last bid</button><button id="fBpX" disabled>Cancel bid</button></div>
+      <label>Offer pegged below the crowd offer (cents)</label>
+      <div class="pegbox"><button id="fOpM" aria-label="Lower offer peg" disabled>−</button><output id="fOp">off</output><button id="fOpP" aria-label="Raise offer peg" disabled>+</button></div>
+      <div class="row"><button id="fOpR" disabled>Re-enter last offer</button><button id="fOpX" disabled>Cancel offer</button></div>
+      <p class="note">Your order sits that many cents inside the crowd quote and follows it as it moves. A filled limit order is cancelled; re-enter it to keep quoting.</p>
+    </div>
+    <div>
+      <div id="fPos" class="stats"></div>
+      <div id="fResult"></div>
+    </div>
+  </div>
+  <details id="fTapeBox"><summary>Trade tape</summary>
+    <div class="row"><button id="fCsv">Download tape (CSV)</button><button id="fCopy">Copy tape</button><button id="fToRoll">Estimate the Roll spread from this tape</button></div>
+    <div class="tall scroll"><table id="fTape" class="stack"></table></div></details>
+  <details><summary>My recent runs on this device</summary><div class="scroll"><table id="fHist"></table></div></details>
+</section>
+
+<!-- 4b. Limit order book -->
+<section id="lob">
+  <h2>Inside the limit order book</h2>
+  <p class="lede">A continuous double auction with price-time priority. Orders at the same price fill first come, first served, so where you stand in the queue decides whether you trade. The tick size sets how finely prices can differ.</p>
+  <div id="bBanner" class="banner hide"></div>
+  <div class="grid">
+    <div class="panel">
+      <label for="bTask">Task</label><select id="bTask"></select>
+      <p id="bDesc" class="note"></p>
+      <div class="two"><div><label for="bTick">Tick size</label><select id="bTick"><option value="0.01">1 cent</option><option value="0.05">5 cents</option><option value="0.1">10 cents</option></select></div>
+      <div><label for="bVol">Volatility</label><select id="bVol"><option value="0.06">Low</option><option value="0.15" selected>Medium</option><option value="0.3">High</option></select></div></div>
+      <h3 style="margin-top:16px">Traders in the market</h3>
+      <label for="bIns">Kyle insiders before the announcement</label><select id="bIns"><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="5">5</option></select>
+      <div class="chk"><input id="bMm" type="checkbox"><label for="bMm" style="margin:0;color:var(--ink)">Market maker (specialist)</label></div>
+      <div class="chk"><input id="bVal" type="checkbox"><label for="bVal" style="margin:0;color:var(--ink)">Value traders</label></div>
+      <div class="chk"><input id="bAnn" type="checkbox"><label for="bAnn" style="margin:0;color:var(--ink)">Public announcement</label></div>
+      <div class="chk"><input id="bNews" type="checkbox" disabled><label for="bNews" style="margin:0;color:var(--ink)">News traders after the announcement</label></div>
+      <p id="bWhoNote" class="note"></p>
+      <div class="two"><div><label for="bSeed">Seed</label><input id="bSeed" type="number" value="5"></div><div><label for="bSpeed">Speed</label><select id="bSpeed"><option value="0.125" selected>Slow: ⅛ speed, a session takes 16 min</option><option value="0.25">¼ speed, 8 min</option><option value="0.5">½ speed, 4 min</option><option value="1">Normal, 2 min</option><option value="2">Double, 1 min</option></select></div></div>
+      <div class="row"><button id="bNewSeed">New random market</button></div>
+      <div class="row"><button id="bStart" class="pri">Start</button><button id="bPause" disabled>Pause</button><button id="bStop" disabled>Stop</button></div>
+      <div class="clock" id="bClock">0 s</div>
+    </div>
+    <div class="fig">
+      <div class="quote"><div class="qb"><small>Best bid</small><strong id="bBid">–</strong></div><div class="qo"><small>Best ask</small><strong id="bAsk">–</strong></div></div>
+      <div class="ticket" id="bTicket">
+        <label for="bSize">Order size <b id="bSizev">1 lot</b></label><input id="bSize" type="range" min="1" max="20" step="1" value="1">
+        <div class="prev" id="bPrev">Press Start, then trade on the book below.</div>
+      </div>
+      <div class="mkt" id="bMkt"><button class="mb" data-mkt="1" disabled>Buy <span class="mn">1 lot</span> at market</button><div class="px">MARKET</div><button class="ms" data-mkt="-1" disabled>Sell <span class="mn">1 lot</span> at market</button></div>
+      <div class="ladder" id="bLadder" aria-label="Order book ladder"></div>
+      <p class="note">Click the blue side of a price row to bid there, the red side to offer there. A bid at or above the best ask (or an offer at or below the best bid) trades at once. Click one of your amber orders to cancel it. Each block is one resting order, its width the number of lots; the market maker's have a dashed outline. Keys: <span class="k">B</span> market buy, <span class="k">S</span> market sell.</p>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel">
+      <h3>My resting orders</h3>
+      <p class="note">You place and cancel orders on the book above. Lots ahead is how many lots stand before yours in the queue at that price.</p>
+      <div class="scroll"><table id="bMine"></table></div>
+    </div>
+    <div>
+      <div id="bNewsMsg"></div>
+      <div id="bPos" class="stats"></div>
+      <svg id="bChart"></svg>
+      <div id="bResult"></div>
+      <div id="bWho"></div>
+    </div>
+  </div>
+  <div class="grid">
+    <div class="panel"><h3>What does the tick size do?</h3>
+      <p class="note">Runs the same order flow with ticks of 1, 5 and 10 cents, with no student trading, over 6 seeds. Uses the volatility and traders chosen above. Every 4 seconds a one-lot probe order joins the back of the best bid queue and waits up to 15 seconds.</p>
+      <div class="row"><button id="bCmp" class="pri">Compare tick sizes</button></div></div>
+    <div id="bCmpOut"><p class="note">Run the comparison to see quoted spreads, depth at the best bid, queue length and how often a queued order fills.</p></div>
+  </div>
+</section>
+
+<!-- 5. Roll -->
+<section id="roll">
+  <h2>Reading the spread from price bounces</h2>
+  <p class="lede">In Roll's model trades bounce between bid and ask, so successive price changes are negatively correlated. The half-spread is c = √(−Cov(Δp<sub>t</sub>, Δp<sub>t−1</sub>)).</p>
+  <div class="grid">
+    <div class="panel">
+      <label for="rSrc">Prices</label><select id="rSrc"><option value="sim">Simulated Roll model</option><option value="tape">My last trading floor tape</option></select>
+      <div id="rSimBox">
+        <div class="two"><div><label for="rC">Half-spread c</label><input id="rC" type="number" value="0.05" step="0.01" min="0"></div><div><label for="rSu">σ<sub>u</sub> per trade</label><input id="rSu" type="number" value="0.03" step="0.01" min="0"></div></div>
+        <div class="two"><div><label for="rN">Trades</label><input id="rN" type="number" value="250" min="20" max="20000"></div><div><label for="rSeed">Seed</label><input id="rSeed" type="number" value="3"></div></div>
+      </div>
+      <div class="row"><button id="rGo" class="pri">Estimate</button><button id="rRep">Repeat 400 samples</button></div>
+      <p id="rNote" class="note"></p>
+    </div>
+    <div class="fig"><div id="rStats" class="stats"></div><svg id="rPath"></svg><svg id="rScatter"></svg><svg id="rHist"></svg></div>
+  </div>
+</section>
+
+<!-- 6. Kyle -->
+<section id="kyle">
+  <h2>You are the insider</h2>
+  <p class="lede">Each round you learn the true value v. You choose your order x, noise traders add u, and the market maker sees only the total y = x + u and sets p = p<sub>0</sub> + λy. Trade too much and you move the price against yourself.</p>
+  <div id="kBanner" class="banner hide"></div>
+  <div class="grid">
+    <div class="panel">
+      <div class="two"><div><label for="kP0">Prior mean p<sub>0</sub></label><input id="kP0" type="number" value="50"></div><div><label for="kS0">Prior variance Σ<sub>0</sub></label><input id="kS0" type="number" value="4" min="0.1" step="0.5"></div></div>
+      <div class="two"><div><label for="kSu">Noise sd σ<sub>u</sub></label><input id="kSu" type="number" value="10" min="0.1"></div><div><label for="kSeed">Seed</label><input id="kSeed" type="number" value="11"></div></div>
+      <div class="row"><button id="kNew" class="pri">New game (10 rounds)</button></div>
+      <div id="kRound"></div>
+    </div>
+    <div class="fig"><div id="kStats" class="stats"></div><svg id="kCurve"></svg><div class="scroll"><table id="kTable"></table></div></div>
+  </div>
+</section>
+
+<!-- 7. Classroom -->
+<section id="class">
+  <h2>Classroom</h2>
+  <p class="lede">The instructor opens a session with a trading floor market or a Kyle game and a fixed seed, so every student faces exactly the same market. Students join with the session code, play once, and the leaderboard updates live.</p>
+  <div id="cStatus" class="msg">Connecting to shared classroom data…</div>
+  <div class="grid">
+    <div class="panel">
+      <h3>Join a session</h3>
+      <label for="cCode">Session code or session key</label><input id="cCode" autocomplete="off" spellcheck="false" placeholder="e.g. KQ7P, or the long key starting KQ7P.">
+      <p class="note">Signed in on claude.ai: the 4-letter code is enough. Otherwise paste the full session key; at the end you get a result code to send your instructor.</p>
+      <label for="cNick">Your name for the leaderboard</label><input id="cNick" autocomplete="nickname" maxlength="40">
+      <div class="row"><button id="cJoin" class="pri">Join</button></div>
+      <div id="cJoined"></div>
+    </div>
+    <div><h3 id="cLbTitle">Leaderboard</h3><div class="scroll"><table id="cLb"></table></div></div>
+  </div>
+  <div id="cTeach" class="hide">
+    <h2 style="margin-top:40px">Instructor</h2>
+    <div class="grid">
+      <div class="panel">
+        <h3>New session</h3>
+        <label for="cTitle">Title</label><input id="cTitle" placeholder="Week 3: dealer game">
+        <label for="cTask">Task</label><select id="cTask"></select>
+        <p class="note">Order book sessions use the volatility and traders currently chosen on the Order book tab. Dealer lab sessions use the number of traders chosen on the Dealer lab tab.</p>
+        <label for="cSeed">Seed</label><input id="cSeed" type="number">
+        <div class="chk"><input id="cOnce" type="checkbox" checked><label for="cOnce" style="margin:0;color:var(--ink)">One attempt per student</label></div>
+        <div class="row"><button id="cCreate" class="pri">Open session</button></div>
+        <h3 style="margin-top:20px">Add result codes</h3>
+        <p class="note">For students who cannot save to the leaderboard. Paste one code per line; each is re-scored by replaying its orders.</p>
+        <textarea id="cCodes"></textarea>
+        <div class="row"><button id="cAddCodes">Add to leaderboard</button></div>
+        <div id="cCodesMsg"></div>
+      </div>
+      <div><h3>Sessions</h3><div class="scroll"><table id="cSessions"></table></div>
+        <p class="note">Students without a Claude account join with the session's <b>student key</b> (button above) and send you a result code, which you paste under "Add result codes".</p>
+        <div class="row"><button id="cCsv">Download results (CSV)</button><button id="cCopyCsv">Copy results</button></div></div>
+    </div>
+  </div>
+</section>
+</main>
+<script src="models.js"></script>
+<script src="app.js"></script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
